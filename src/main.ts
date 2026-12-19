@@ -1,48 +1,168 @@
-import * as THREE from 'three'
-import { switchyard } from './game/floor.ts'
+import { Heist, cartridge, lift, sight, tickMs, type Cell, type Direction } from './game/heist.ts'
+import { drawFloor } from './floor-view.ts'
 import './style.css'
 
-function drawFloor(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
-  const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true })
-  const scene = new THREE.Scene()
-  scene.background = new THREE.Color(0x1b122c)
-  const width = switchyard[0].length
-  const height = switchyard.length
-  const camera = new THREE.OrthographicCamera(-width / 2, width / 2, height / 2, -height / 2, 0.1, 50)
-  camera.position.set(0, 20, 6)
-  camera.lookAt(0, 0, 0)
-
-  const block = new THREE.BoxGeometry()
-  const wall = new THREE.MeshLambertMaterial({ color: 0x624694 })
-  const marker = {
-    S: new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.72, 4), new THREE.MeshBasicMaterial({ color: 0xe6ff32 })),
-    C: new THREE.Mesh(block, new THREE.MeshBasicMaterial({ color: 0xd692ff })),
-    E: new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.075, 8, 32), new THREE.MeshBasicMaterial({ color: 0x7af5df })),
-  }
-  marker.S.rotation.z = -Math.PI / 2
-  marker.C.scale.set(0.54, 0.36, 0.54)
-  marker.C.rotation.y = Math.PI / 4
-  marker.E.rotation.x = -Math.PI / 2
-
-  switchyard.forEach((line, row) => {
-    for (const [col, tile] of [...line].entries()) {
-      if (tile === '.') continue
-      const mesh = tile === '#' ? new THREE.Mesh(block, wall) : marker[tile as keyof typeof marker]
-      if (tile === '#') mesh.scale.set(0.98, 0.55, 0.98)
-      mesh.position.set(col - (width - 1) / 2, 0, row - (height - 1) / 2)
-      scene.add(mesh)
-    }
-  })
-  const light = new THREE.DirectionalLight(0xfffaff, 2.5)
-  light.position.set(2, 6, -3)
-  scene.add(light, new THREE.AmbientLight(0xede0ff, 0.8))
-  renderer.render(scene, camera)
-}
-
+const find = (selector: string) => document.querySelector<HTMLElement>(selector)!
+const start = find('#start')
+const again = find('#again')
+const pause = find('#pause')
 const canvas = document.querySelector('canvas')!
 const context = canvas.getContext('webgl2', { antialias: true })
 if (context) {
   drawFloor(canvas, context)
 } else {
-  canvas.replaceWith('Enable WebGL 2 to see the Switchyard map.')
+  start.hidden = true
+  find('#error').hidden = false
+}
+
+function place(selector: string, cell: Cell) {
+  find(selector).setAttribute('transform', `translate(${cell.col * 100 + 50} ${cell.row * 80 + 40})`)
+}
+
+place('#socket', cartridge)
+place('#lift', lift)
+
+function label(selector: string, text: string) {
+  const element = find(selector)
+  if (element.textContent !== text) element.textContent = text
+}
+
+function icon(selector: string, name: string) {
+  find(selector + ' use').setAttribute('href', '/icons/instruments.svg#' + name)
+}
+
+function clock(ticks: number) {
+  const seconds = Math.floor(ticks * tickMs / 1000)
+  return [Math.floor(seconds / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':')
+}
+
+let run: Heist
+let paused = false
+let previous = 0
+let remainder = 0
+
+function render() {
+  const { courier, drone, stolen, result, lastSeen, exposure } = run
+  place('#courier', courier)
+  const angle = { north: -90, east: 0, south: 90, west: 180 }
+  find('#pointer').setAttribute('transform', `rotate(${angle[run.facing]})`)
+  place('#patrol', drone)
+  const length = sight(drone).length
+  const vertical = drone.facing === 'north' || drone.facing === 'south'
+  const edge = (length + .5) * (vertical ? 80 : 100)
+  const rotation = `rotate(${angle[drone.facing]})`
+  find('#shell').setAttribute('transform', rotation)
+  find('#beam').setAttribute('transform', rotation)
+  find('#beam path').setAttribute('d', length ? `M25 -5L${edge} -37V37L25 5Z` : '')
+  find('#beam line').setAttribute('x2', String(length ? edge : 0))
+  const searching = lastSeen && !exposure && !result
+  find('#search').style.display = searching ? '' : 'none'
+  if (searching) {
+    find('#search').setAttribute('cx', String((lastSeen.col - drone.col) * 100))
+    find('#search').setAttribute('cy', String((lastSeen.row - drone.row) * 80))
+  }
+
+  find('#loot').style.display = stolen ? 'none' : ''
+  find('#lift').classList.toggle('open', stolen)
+  icon('#lift', stolen ? 'lift' : 'lock')
+  find('#count').classList.toggle('collected', stolen)
+  label('#count', stolen ? '1 / 1' : '0 / 1')
+  const time = clock(run.ticks)
+  label('time', time)
+  const alarm = result === 'captured' || (!result && exposure > 0)
+  find('#status').classList.toggle('alarm', alarm)
+  icon('#status', alarm ? 'drone' : 'seen')
+  label('#status span', paused ? 'Paused' : result ?? (alarm ? 'Alarm' : searching ? 'Searching' : 'Unseen'))
+  icon('strong', alarm ? 'drone' : stolen ? 'lift' : 'cartridge')
+  find('strong').classList.toggle('open', stolen && !alarm)
+  let objective = stolen ? 'Reach the lift' : 'Steal the cartridge'
+  if (paused) objective = 'Paused · Esc to resume'
+  if (result === 'captured') {
+    const contact = drone.col === courier.col && drone.row === courier.row
+    objective = contact ? 'Drone contact' : 'Caught in the beam'
+  }
+  if (result === 'extracted') objective = `1 cartridge · ${time}`
+  label('#objective', objective)
+  pause.hidden = !!result
+  again.hidden = !result
+  find('footer .keys').hidden = !!result || paused
+  if (result) again.focus()
+}
+
+function frame(now: number) {
+  remainder += Math.max(0, Math.min(200, now - previous))
+  previous = now
+  const { ticks, courier, drone, lastSeen } = run
+  while (remainder >= tickMs && !run.result) {
+    run.tick()
+    remainder -= tickMs
+  }
+  if (run.result || courier !== run.courier || lastSeen !== run.lastSeen ||
+      drone !== run.drone || clock(ticks) !== clock(run.ticks)) render()
+  if (!run.result) animation = requestAnimationFrame(frame)
+}
+
+let animation = 0
+const heldKeys = new Set<string>()
+function setPaused(value: boolean) {
+  paused = value
+  heldKeys.clear()
+  run.stop()
+  cancelAnimationFrame(animation)
+  if (!paused) {
+    previous = performance.now()
+    animation = requestAnimationFrame(frame)
+  }
+  pause.setAttribute('aria-label', paused ? 'Resume' : 'Pause')
+  find('#pause use').setAttribute('href', '/icons/controls.svg#' + (paused ? 'play' : 'pause'))
+  render()
+}
+
+function begin() {
+  find('#intro').hidden = true
+  find('#game').hidden = false
+  run = new Heist()
+  remainder = 0
+  setPaused(false)
+  pause.focus({ preventScroll: true })
+}
+
+start.onclick = again.onclick = begin
+pause.onclick = () => setPaused(!paused)
+function suspend() {
+  if (run && !run.result) setPaused(true)
+}
+window.addEventListener('blur', suspend)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) suspend()
+})
+
+const keys = new Map<string, Direction>([
+  ['w', 'north'], ['arrowup', 'north'], ['s', 'south'], ['arrowdown', 'south'],
+  ['a', 'west'], ['arrowleft', 'west'], ['d', 'east'], ['arrowright', 'east'],
+])
+window.addEventListener('keydown', event => {
+  if (!run || event.altKey || event.metaKey || event.ctrlKey) return
+  const key = event.key.toLowerCase()
+  const direction = keys.get(key)
+  if (direction) event.preventDefault()
+  if (event.repeat) return
+  if (run.result) {
+    if (key === 'r') begin()
+  } else if (key === 'escape') setPaused(!paused)
+  else if (direction && !paused && !heldKeys.has(key)) {
+    // A second key for the same direction must not replace a buffered turn.
+    if (!directionHeld(direction)) run.press(direction)
+    heldKeys.add(key)
+  }
+})
+window.addEventListener('keyup', event => {
+  const key = event.key.toLowerCase()
+  const direction = keys.get(key)
+  if (direction && heldKeys.delete(key) && !directionHeld(direction)) run.release(direction)
+})
+
+function directionHeld(direction: Direction) {
+  for (const key of heldKeys) if (keys.get(key) === direction) return true
+  return false
 }

@@ -1,20 +1,16 @@
-# Neon Heist · orchestrator handoff
+# Neon Heist · Switchyard handoff
 
-Open Neon Heist in T3 Code. Start a fresh Astra 6.3 thread with this prompt.
+M1 implements [First getaway](https://github.com/Kodade/neon-heist/issues/1). Check the [open issues](https://github.com/Kodade/neon-heist/issues) and [build plan](PLAN.md) before picking up M2. Keep the Switchyard as a regression fixture when paired doors land.
 
-```text
-Orchestrate Neon Heist in Kodade/neon-heist. Work only in this checkout.
-Read AGENTS.md, README.md, DESIGN.md, docs/PLAN.md and the current GitHub issues.
-Check the branch and run npm ci and scripts/accept.sh with Node 24 before editing.
-Start with the first unfinished milestone. At this handoff it is M1, First getaway.
+## Verify M1
 
-Move through one fixed floor, steal the cartridge and escape past a patrolling drone. Show sight blocked by walls, a clean escape, a capture and an immediate retry. Use the Switchyard fixture. Give the player a choice between waiting in cover and taking a detour. Keep paired doors and procedural generation for later milestones.
+Use Node 24, run `npm ci`, then `scripts/accept.sh` and `npm run preview`. Open the printed URL in a WebGL 2 browser. Test at 1280 × 800 and 375 × 667 with a keyboard. The narrow layout still needs a keyboard.
 
-Use the Switchyard illustration in DESIGN.md to check corner visibility. In that example, the courier at (3, 4) is safe and stepping south into (3, 5) enters the drone beam. Use the same visibility rules for the beam and detection.
+1. Choose **Start heist**. Move down two, right two and down one. At (3, 4) the westbound beam passes below the hood. Enter (3, 5) during the sweep and stop. Expect Alarm, a frozen beam, the capture reason and focus on Retry. Press R to reset the patrol, clock and cartridge.
+2. Tap one key per cell, about 190 ms apart. Follow `dddd ss dd ww dddd ss dd ww dd` to the cartridge. Check the empty socket, 1 / 1, solid lift border, arrow and “Reach the lift”.
+3. Take the south route with `ssssss aa ss aaaaaaaaaa ww a`. Wait at (2, 7) for the drone to clear (1, 7) heading north, then use `a ss`. Check Extracted and the final time.
+4. On another run, return from the cartridge with `aa ss aa ww aaaa ss aa ww aaaa ss dd s`. Wait at (3, 4) until the drone passes east, then use `s aa ssss`. Try an early turn while holding forward. Escape pauses and resumes. Switching away should pause until explicit resume.
 
-Test buffered turns, blocked movement, sight at a corner, pickup before exit and retry after capture. Record a successful route and an intentional capture in the browser. Keep all game rules independent of the renderer.
+The [simulation](../src/game/heist.ts) runs in 20 ms ticks. The courier moves every 180 ms. The patrol moves every 240 ms and previews each change of direction for 120 ms. Both detection and the SVG beam use `sight()`. The [tests](../tests/heist.test.mjs) include exact timing for the locked lift, a rushed approach, both escapes and losing sight.
 
-Own integration and verification. Isolate worker changes in separate worktrees if delegating. Extend automated checks and play the result. Review the full branch diff and include a test plan, evidence and unverified behavior in the milestone PR. Follow the owner's merge workflow. Leave deployment and releases for explicit approval.
-```
-
-[Open issues](https://github.com/Kodade/neon-heist/issues) · [Build plan](PLAN.md) · [Design guide](../DESIGN.md) · [Acceptance script](../scripts/accept.sh)
+Keep device observations and timings separate from automated results in the PR. Touch, sound, offline replay and physical-device checks remain for M5. Leave deployment and releases for explicit approval.

@@ -6,7 +6,7 @@ Steal data cartridges, dodge patrol drones and reroute doors to escape a shiftin
 
 **Single-player** · TypeScript · Three.js · Browser · [MIT](LICENSE)
 
-> **M0** displays a static floor in WebGL and tests its routes. The first playable chase is planned for M1.
+> **M1 · First getaway** is playable locally. One fixed Switchyard, one cartridge, one patrol. Requires WebGL 2 and a keyboard.
 
 [Design guide](DESIGN.md) · [Switchyard HUD concept](assets/brand/switchyard.png) · [Social card](public/neon-heist-social.png)
 
@@ -18,9 +18,11 @@ Later floors add paired security doors. Throw a relay to open a shortcut and a s
 
 ## Controls and sessions
 
-The proposed controls are WASD or arrows to move, Space to switch a nearby relay, Escape to pause and R to retry after a run. Buffer an early turn until the next opening. A touch pad and separate action button are planned for smaller screens.
+Choose **Start heist**. Tap WASD or the arrow keys to step, hold to run and release to wait. While moving, tap a turn early to take the next opening. Press Escape to pause or resume. Losing focus pauses the run. Press R or choose Retry after capture or extraction.
 
-Each generated floor will have a repeatable seed. Replay the same patrols and compare local bests. No account, multiplayer, telemetry or game backend. The proposed static site is `heist.kodade.com`. No deployment yet.
+The drone looks up to four cells down one aisle. Its lens turns before the beam switches on. Duck behind a rack when you see **Alarm**. The drone rushes to your last visible cell, marked by a broken ring. Contact or 360 ms of continuous exposure ends the run. Steal the violet cartridge to unlock the mint lift.
+
+Later milestones add relay controls, touch input and repeatable seeds. Replay the same patrols and compare local bests. No account, multiplayer, telemetry or game backend. The proposed static site is `heist.kodade.com`. No deployment yet.
 
 ## Run locally
 
@@ -31,7 +33,7 @@ npm ci
 npm run dev
 ```
 
-In a second terminal run `scripts/accept.sh` to check TypeScript, test the floor and build `dist/`. Run `npm run preview` to inspect the production build. Three.js draws a shallow 3D maze with an orthographic camera. The route rules also run in Node without WebGL.
+In a second terminal run `scripts/accept.sh` to check TypeScript, test the floor and build `dist/`. Run `npm run preview` to inspect the production build. Three.js draws the static racks with an orthographic camera. SVG pieces move over the same grid. The route rules also run in Node without WebGL.
 
 ## Roadmap
 

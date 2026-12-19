@@ -21,13 +21,76 @@
   </head>
   <body>
     <main>
-      <header><span>Ködade Arcade</span><span>M0 / Floor study</span></header>
-      <h1>Neon Heist</h1>
-      <p>Steal the cartridge. Lose the patrol. Reach the lift.</p>
-      <figure>
-        <canvas width="1020" height="660" role="img" aria-label="Switchyard floor plan. Start at upper left, cartridge at upper right, exit at lower left."></canvas>
-        <figcaption><strong>01 / Switchyard</strong><span>Static preview · Gameplay in development</span></figcaption>
-      </figure>
+      <section id="intro">
+        <div>
+          <p class="label">Ködade Arcade</p>
+          <h1><img src="/assets/brand/wordmark.svg" alt="Neon Heist"></h1>
+          <p>Steal the cartridge. Dodge the patrol.<br>Get back to the lift.</p>
+        </div>
+        <img class="hero" src="/assets/brand/mark.svg" alt="">
+        <div>
+          <button id="start" autofocus>Start heist</button>
+          <p class="keys">WASD or arrows · Release to wait</p>
+          <a href="https://github.com/Kodade/neon-heist">Source on GitHub ↗</a>
+        </div>
+      </section>
+      <section id="game" hidden>
+        <header>
+          <img width="48" src="/assets/brand/mark.svg" alt="Neon Heist">
+          <div class="title"><span class="label">Floor 01</span><h2>Switchyard</h2></div>
+          <div class="stats">
+            <span id="status" class="label" role="status"><svg><use href="/icons/instruments.svg#seen"/></svg><span>Unseen</span></span>
+            <span class="loot"><svg><use href="/icons/instruments.svg#cartridge"/></svg><span id="count">0 / 1</span></span>
+            <span><svg><use href="/icons/instruments.svg#clock"/></svg><time>00:00</time></span>
+          </div>
+          <button id="pause" aria-label="Pause"><svg><use href="/icons/controls.svg#pause"/></svg></button>
+        </header>
+        <div class="board">
+          <canvas width="1700" height="880" aria-hidden="true"></canvas>
+          <svg viewBox="0 0 1700 880" role="img" aria-label="Switchyard. Start at upper left, cartridge at upper right, lift at lower left. Drone patrols the middle left aisle.">
+            <g id="socket">
+              <ellipse cy="12" rx="35" ry="17" fill="#0c0814" stroke="#533771" stroke-width="4"/>
+              <g id="loot" class="loot">
+                <g transform="rotate(-12)" stroke-linejoin="round">
+                  <path d="M-24 -26H13L25 -14V20H-24Z" fill="#9c52e2" stroke="#ebcbff" stroke-width="5"/>
+                  <path d="M-12 -26v13 M-2 -26v13 M8 -26v13" stroke="white" stroke-width="5"/>
+                  <path d="M-16 5H16" stroke="#251130" stroke-width="12"/>
+                  <path d="M-10 5H10" stroke="white" stroke-width="3"/>
+                </g>
+              </g>
+            </g>
+            <g id="lift" stroke="#75f6d0" fill="#103835" stroke-width="4">
+              <rect x="-37" y="-29" width="74" height="60" rx="6"/>
+              <svg x="-22" y="-22" width="44" height="44" color="#75f6d0"><use href="/icons/instruments.svg#lock"/></svg>
+            </g>
+            <g id="patrol">
+              <g id="beam" stroke="#ff7755" stroke-width="3">
+                <path fill="#ff462e" fill-opacity=".38"/>
+                <line stroke-dasharray="6 9"/>
+              </g>
+              <circle id="search" r="22" stroke="#ff7755" stroke-width="4" stroke-dasharray="8 7" fill="none"/>
+              <ellipse cy="20" rx="34" ry="13" fill="#100b19"/>
+              <g id="shell">
+                <path fill="#f8f3eb" stroke="#100b19" stroke-width="5" d="M-39 -6L-21 -26H13L37 -13V12L17 23H-16L-34 7L-15 4Z"/>
+                <path fill="#6c5165" d="M-25 7L-8 6L7 13H31L16 20H-14Z"/>
+                <circle cx="23" r="17" fill="#ff5736" stroke="#180f22" stroke-width="6"/>
+                <circle cx="23" r="7" fill="white"/>
+              </g>
+            </g>
+            <g id="courier">
+              <ellipse cy="24" rx="31" ry="12" fill="#0b0811"/>
+              <image href="/assets/brand/mark.svg" x="-35" y="-36" width="70" height="70"/>
+              <path id="pointer" d="M34 -10L46 0L34 10Z" fill="#e6ff19"/>
+            </g>
+          </svg>
+        </div>
+        <footer>
+          <strong role="status"><svg><use href="/icons/instruments.svg#cartridge"/></svg><span id="objective">Steal the cartridge</span></strong>
+          <span class="keys">WASD / ↑ ← ↓ → &nbsp; Move · Release to wait &nbsp; Esc Pause</span>
+          <button id="again" hidden>Retry</button>
+        </footer>
+      </section>
+      <p id="error" role="alert" hidden>Enable WebGL 2 and reload to play the Switchyard.</p>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

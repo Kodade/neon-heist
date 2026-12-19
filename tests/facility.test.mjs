@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fixture from './fixtures/isolated-lift.json' with { type: 'json' }
 import { candidate, generate, playable, version, attempts } from '../src/game/facility.ts'
 import { canEnter, fixedFloor, locate, same } from '../src/game/floor.ts'
-import { Heist, canSwap, flood, sight } from '../src/game/heist.ts'
+import { Heist, canSwap, sight } from '../src/game/heist.ts'
 
 const steps = { w: [0, -1], a: [-1, 0], s: [0, 1], d: [1, 0] }
 
@@ -53,6 +53,37 @@ function play(floor, keys, cadence = 9) {
   return run
 }
 
+// Search after the early swap, tracking pickups and stopping at extraction.
+function scoreRoutes(floor, loot) {
+  const queue = [{ ...floor.relay, mask: 0, keys: 'd'.repeat(floor.relay.col - 1) + ' ' }]
+  const seen = new Set()
+  const routes = {}
+  for (const state of queue) {
+    const { col, row, mask, keys } = state
+    const id = [col, row, mask].join()
+    if (seen.has(id)) continue
+    seen.add(id)
+    if ((mask & 1) && floor.grid[row][col] === 'E') {
+      routes[mask] = keys
+      if (routes[1] && routes[7]) break
+      continue
+    }
+    for (const [key, [dx, dy]] of Object.entries(steps)) {
+      const next = { col: col + dx, row: row + dy }
+      if (!canEnter(next.col, next.row, 'north', floor)) continue
+      if (next.row === floor.patrol.row && next.col >= floor.gates.south.col && next.col <= floor.patrol.col) continue
+      const pickup = same(next, loot.required) ? 1 : same(next, loot.west) ? 2 : same(next, loot.bonus) ? 4 : 0
+      queue.push({ ...next, mask: mask | pickup, keys: keys + key })
+    }
+  }
+  return routes
+}
+
+test('seed 143 leaves the only lift approach at (13, 7) clear', () => {
+  const { floor } = generate(143)
+  assert.equal(play(floor, 'dddddd ddddddddssssssaaaaaassaa', 11).score, 1)
+})
+
 test('v1 repeats 1,000 distinct grids with both escape routes and a live patrol', () => {
   const grids = new Set()
   for (let seed = 0; seed < 1000; seed++) {
@@ -60,17 +91,16 @@ test('v1 repeats 1,000 distinct grids with both escape routes and a live patrol'
     assert.ok(attempt < attempts, 'fallback at ' + seed)
     assert.deepEqual(generate(seed), { floor, attempt })
     grids.add(floor.grid.join(''))
-    const { west, bonus } = new Heist(floor).loot
-    // An early swap confines the patrol to the east side of the shutter.
-    const grid = [...floor.grid]
-    const shutter = floor.gates.south.col
-    const end = floor.patrol.col + 1
-    grid[5] = grid[5].slice(0, shutter) + '#'.repeat(end - shutter) + grid[5].slice(end)
-    const safe = flood(locate(floor, 'S'), 'north', { ...floor, grid })
+    const loot = new Heist(floor).loot
+    const { west, bonus } = loot
+    const scores = scoreRoutes(floor, loot)
+    for (const [mask, score] of [[1, 1], [7, 3]]) {
+      assert.ok(scores[mask], 'missing score ' + score + ' on seed ' + seed)
+      assert.equal(play(floor, scores[mask]).score, score, 'seed ' + seed)
+    }
     assert.notDeepEqual(west, bonus)
     for (const { col, row } of [west, bonus]) {
       assert.equal(floor.grid[row][col], '.')
-      assert.ok(safe.has(col + ',' + row), 'bonus behind patrol on seed ' + seed)
       assert.ok(canEnter(col, row, 'north', floor) && canEnter(col, row, 'south', floor))
     }
     const routes = escapes(floor)

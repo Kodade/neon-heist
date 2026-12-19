@@ -11,7 +11,9 @@ Use the production preview and viewports below. On `/?v=1&seed=1`, start with a 
 3. Reload and repeat step 1. The best should stay at 3. On Switchyard, try `ss dd ss` and stop. The first bonus leaves the lift locked. Capture shows the reason and Retry without a score or best.
 4. Block site storage and repeat step 1. Check the score and “Local best unavailable”. Restore storage and retry. The [save tests](../tests/best.test.mjs) also simulate interrupted writes and malformed values.
 
-[Scoring](../src/game/heist.ts) overlays pickups on the original grid. Bump the rules version for changes to scoring or placement. [Local bests](../src/best.ts) use a separate marker per achieved score so a failed upgrade leaves the old record intact. Generated fallback floors still use the requested seed.
+On `/?v=1&seed=143`, tap `dddddd`, press Space and take `dddddddd ssssss aaaaaa ss aa`. The only approach through (13, 7) must stay clear. Expect score 1. The [seed tests](../tests/facility.test.mjs) replay both one-point and three-point escapes against the moving patrol on seeds 0–999.
+
+[Scoring](../src/game/heist.ts) overlays pickups on the original grid. It reserves a route from the relay to the required cartridge and on to the lift, then places bonuses on reachable detours. Bump the rules version for changes to scoring or placement. [Local bests](../src/best.ts) use a separate marker per achieved score so a failed upgrade leaves the old record intact. Generated fallback floors still use the requested seed.
 
 ## Verify M3
 

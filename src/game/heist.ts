@@ -52,13 +52,42 @@ export const rulesVersion = 1
 
 // Overlay existing aisles so v1 candidate selection and routes never change.
 function cartridges(floor: Floor) {
-  const bonus = floor === fixedFloor ? { col: 15, row: 9 }
-    : floor.grid[7][14] === '.' ? { col: 13, row: 7 } : { col: 3, row: 3 }
-  return {
-    required: locate(floor, 'C'),
-    west: { col: 1, row: 3 },
-    bonus,
+  const required = locate(floor, 'C')
+  const west = { col: 1, row: 3 }
+  if (floor === fixedFloor) return { required, west, bonus: { col: 15, row: 9 } }
+
+  // Reserve a shortest path for each leg after the early swap. Other cells
+  // reached before that leg ends are reversible detours, even on a floor
+  // where stepping onto the unlocked lift cuts off part of the maze.
+  const route = new Set<string>()
+  const reachable = new Map<string, Cell>()
+  const key = ({ col, row }: Cell) => col + ',' + row
+  function reserve(start: Cell, end: Cell) {
+    const queue = [start]
+    const parent = new Map<string, Cell | null>([[key(start), null]])
+    for (const cell of queue) {
+      if (same(cell, end)) continue
+      for (const direction of Object.keys(offsets) as Direction[]) {
+        const next = ahead(cell, direction)
+        const { col, row } = next
+        if (row === floor.patrol.row && col >= floor.gates.south.col && col <= floor.patrol.col) continue
+        if (!canEnter(col, row, 'north', floor) || parent.has(key(next))) continue
+        parent.set(key(next), cell)
+        reachable.set(key(next), next)
+        queue.push(next)
+      }
+    }
+    for (let cell: Cell | null | undefined = end; cell; cell = parent.get(key(cell))) route.add(key(cell))
   }
+  reserve(floor.relay, required)
+  reserve(required, locate(floor, 'E'))
+  const detours = [...reachable.values()].filter(cell =>
+    floor.grid[cell.row][cell.col] === '.' && !route.has(key(cell)) &&
+    !(cell.row === 1 && cell.col <= floor.relay.col))
+  const first = detours.find(cell => same(cell, west)) ?? detours[0]
+  const remaining = detours.filter(cell => cell !== first)
+  const bonus = remaining.find(cell => cell.col === 13 && cell.row === 7) ?? remaining[remaining.length - 1]
+  return { required, west: first, bonus }
 }
 
 type CartridgeId = keyof ReturnType<typeof cartridges>

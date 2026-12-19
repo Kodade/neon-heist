@@ -1,3 +1,5 @@
+![Neon Heist. A courier in a yellow hood runs from a drone with a violet data cartridge.](assets/brand/repo-header.png)
+
 # Neon Heist
 
 Steal data cartridges, dodge patrol drones and reroute doors to escape a shifting neon maze.
@@ -5,6 +7,8 @@ Steal data cartridges, dodge patrol drones and reroute doors to escape a shiftin
 **Single-player** · TypeScript · Three.js · Browser · [MIT](LICENSE)
 
 > **M0** displays a static floor in WebGL and tests its routes. The first playable chase is planned for M1.
+
+[Design guide](DESIGN.md) · [Switchyard HUD concept](assets/brand/switchyard.png) · [Social card](public/neon-heist-social.png)
 
 ## The job
 

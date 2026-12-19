@@ -8,6 +8,7 @@ Use Node.js 24 LTS and npm. Run `npm ci` once, then `npm run dev`. Use `scripts/
 
 ## Architecture
 
+- Follow the [design guide](DESIGN.md) for the courier, patrols, HUD and web page. Build the Switchyard from the grid and use the illustration as a visual reference.
 - Keep cell coordinates, walkability and simulation in `src/game/` without the DOM or Three.js. One cell is one world unit. Column increases rightward and row downward.
 - `src/main.ts` draws the map. Use the simulation's grid for rendering, collisions, vision and route tests. Keep display timing independent of fixed simulation ticks.
 - Use Node's test runner in `tests/`. Add seed and input trace fixtures when those features land.

@@ -34,7 +34,7 @@
           <a href="https://github.com/Kodade/neon-heist">Source on GitHub ↗</a>
         </div>
       </section>
-      <section id="game" hidden>
+      <section id="game" tabindex="-1" hidden>
         <header>
           <img width="48" src="/assets/brand/mark.svg" alt="Neon Heist">
           <div class="title"><span class="label">Floor 01</span><h2>Switchyard</h2></div>
@@ -47,7 +47,40 @@
         </header>
         <div class="board">
           <canvas width="1700" height="880" aria-hidden="true"></canvas>
-          <svg viewBox="0 0 1700 880" role="img" aria-label="Switchyard. Start at upper left, cartridge at upper right, lift at lower left. Drone patrols the middle left aisle.">
+          <svg viewBox="0 0 1700 880" role="img" aria-label="Switchyard. Start at upper left, cartridge at upper right, lift at lower left. Relay A in the top aisle trades the north shortcut for the middle left patrol passage.">
+            <defs>
+              <pattern id="hatch" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                <rect width="24" height="24" fill="#311d47"/>
+                <rect width="11" height="24" fill="#c38aff"/>
+              </pattern>
+              <g id="rails" fill="#ebcbff">
+                <path d="M-48 -36H48V-27H-48Z M-48 28H48V37H-48Z"/>
+              </g>
+              <g id="badge">
+                <rect x="-46" y="-110" width="92" height="60" rx="12" fill="#100b19" stroke="currentColor" stroke-width="4"/>
+                <text y="-63" text-anchor="middle" fill="currentColor" font-size="48" font-weight="800">A</text>
+              </g>
+              <path id="chevron" d="M-40 -91L-30 -80L-40 -69 M40 -91L30 -80L40 -69" stroke="currentColor" stroke-width="6" fill="none"/>
+              <path id="spread" d="M-30 -91L-40 -80L-30 -69 M30 -91L40 -80L30 -69" stroke="currentColor" stroke-width="6" fill="none"/>
+            </defs>
+            <g id="relay" color="#c38aff">
+              <use href="#badge"/>
+              <svg x="-36" y="-36" width="72" height="72"><use href="/icons/instruments.svg#relay"/></svg>
+            </g>
+            <g id="north" class="gate">
+              <use href="#rails"/>
+              <rect x="-48" y="-34" width="96" height="70" fill="url(#hatch)"/>
+              <use href="#badge"/>
+              <use class="inward" href="#chevron"/>
+              <use class="outward" href="#spread"/>
+            </g>
+            <g id="south" class="gate">
+              <use href="#rails"/>
+              <rect x="-48" y="-34" width="96" height="70" fill="url(#hatch)"/>
+              <use href="#badge"/>
+              <use class="inward" href="#chevron"/>
+              <use class="outward" href="#spread"/>
+            </g>
             <g id="socket">
               <ellipse cy="12" rx="35" ry="17" fill="#0c0814" stroke="#533771" stroke-width="4"/>
               <g id="loot" class="loot">
@@ -86,7 +119,7 @@
         </div>
         <footer>
           <strong role="status"><svg><use href="/icons/instruments.svg#cartridge"/></svg><span id="objective">Steal the cartridge</span></strong>
-          <span class="keys">WASD / ↑ ← ↓ → &nbsp; Move · Release to wait &nbsp; Esc Pause</span>
+          <span class="keys" role="status"></span>
           <button id="again" hidden>Retry</button>
         </footer>
       </section>

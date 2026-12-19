@@ -1,4 +1,4 @@
-import { canEnter, gates, relay, same, switchyard, type Cell, type Gate } from './floor.ts'
+import { canEnter, fixedFloor, locate, same, type Floor, type Cell, type Gate } from './floor.ts'
 
 export type { Cell } from './floor.ts'
 const offsets = { north: [0, -1], south: [0, 1], west: [-1, 0], east: [1, 0] }
@@ -8,13 +8,8 @@ export const tickMs = 20
 const stride = 9
 const patrolStride = 12
 
-function locate(tile: string): Cell {
-  const row = switchyard.findIndex(line => line.includes(tile))
-  return { col: switchyard[row].indexOf(tile), row }
-}
-
-export const cartridge = locate('C')
-export const lift = locate('E')
+export const cartridge = locate(fixedFloor, 'C')
+export const lift = locate(fixedFloor, 'E')
 
 function ahead(cell: Cell, direction: Direction) {
   const [dx, dy] = offsets[direction]
@@ -22,11 +17,11 @@ function ahead(cell: Cell, direction: Direction) {
 }
 
 // One aisle wide. The renderer uses exactly these cells, including the far edge.
-export function sight(drone: Patrol, open: Gate = 'south') {
+export function sight(drone: Patrol, open: Gate = 'south', floor = fixedFloor) {
   const cells: Cell[] = []
   if (drone.turning) return cells
   let next = ahead(drone, drone.facing)
-  while (cells.length < 4 && canEnter(next.col, next.row, open)) {
+  while (cells.length < 4 && canEnter(next.col, next.row, open, floor)) {
     cells.push(next)
     next = ahead(next, drone.facing)
   }
@@ -35,24 +30,32 @@ export function sight(drone: Patrol, open: Gate = 'south') {
 
 // With a fixed gate configuration every step is reversible. One flood
 // from the courier proves both legs of the escape and patrol connectivity.
-export function canSwap(courier: Cell, drone: Cell, stolen: boolean, opening: Gate) {
+export function flood(courier: Cell, opening: Gate, floor: Floor) {
   const queue = [courier]
   const seen = new Set<string>()
   for (const cell of queue) {
     const key = cell.col + ',' + cell.row
-    if (seen.has(key) || !canEnter(cell.col, cell.row, opening)) continue
+    if (seen.has(key) || !canEnter(cell.col, cell.row, opening, floor)) continue
     seen.add(key)
     for (const direction of Object.keys(offsets) as Direction[]) queue.push(ahead(cell, direction))
   }
+  return seen
+}
+
+export function canSwap(courier: Cell, drone: Cell, stolen: boolean, opening: Gate, floor = fixedFloor) {
+  const seen = flood(courier, opening, floor)
   const reachable = (cell: Cell) => seen.has(cell.col + ',' + cell.row)
-  return reachable(drone) && reachable(lift) && (stolen || reachable(cartridge))
+  return reachable(drone) && reachable(locate(floor, 'E')) && (stolen || reachable(locate(floor, 'C')))
 }
 
 export class Heist {
   openGate: Gate = 'south'
-  courier = locate('S')
+  readonly floor: Floor
+  private readonly pickup: Cell
+  private readonly exit: Cell
+  courier: Cell
   facing: Direction = 'east'
-  drone: Patrol = { col: 7, row: 5, facing: 'west' }
+  drone: Patrol
   ticks = 0
   stolen = false
   result: 'captured' | 'extracted' | null = null
@@ -63,14 +66,23 @@ export class Heist {
   private moveIn = 0
   private patrolIn = 62 // Let the first approach reach the illustrated corner.
 
+  constructor(floor = fixedFloor) {
+    this.floor = floor
+    this.pickup = locate(floor, 'C')
+    this.exit = locate(floor, 'E')
+    this.courier = locate(floor, 'S')
+    this.drone = { ...floor.patrol, facing: 'west' }
+  }
+
   preview() {
+    const { relay, gates } = this.floor
     const distance = Math.abs(this.courier.col - relay.col) + Math.abs(this.courier.row - relay.row)
     if (this.result || distance > 1) return null
     const closing = this.openGate
     const opening = closing === 'north' ? 'south' : 'north'
     const occupied = same(this.courier, gates[closing]) || same(this.drone, gates[closing])
     const blocked = occupied ? 'Gate occupied' :
-      canSwap(this.courier, this.drone, this.stolen, opening) ? null : 'Route blocked'
+      canSwap(this.courier, this.drone, this.stolen, opening, this.floor) ? null : 'Route blocked'
     return { opening, closing, blocked } as const
   }
 
@@ -107,7 +119,7 @@ export class Heist {
     for (const direction of [turn, ...this.held.toReversed()]) {
       if (!direction) continue
       const next = ahead(this.courier, direction)
-      if (!canEnter(next.col, next.row, this.openGate)) continue
+      if (!canEnter(next.col, next.row, this.openGate, this.floor)) continue
       this.courier = next
       this.facing = direction
       this.moveIn = stride
@@ -129,10 +141,10 @@ export class Heist {
     } else if (drone.facing === 'south' && drone.row >= 7 && !this.lastSeen) {
       drone.facing = 'north'
       drone.turning = true
-    } else if (!canEnter(next.col, next.row, this.openGate)) {
+    } else if (!canEnter(next.col, next.row, this.openGate, this.floor)) {
       const turns = { west: 'south', north: 'east', east: 'west', south: 'north' } as const
       // A shutter in the middle of the patrol aisle has no south turn.
-      drone.facing = same(next, gates.south) && drone.facing === 'west' ? 'east' : turns[drone.facing]
+      drone.facing = same(next, this.floor.gates.south) && drone.facing === 'west' ? 'east' : turns[drone.facing]
       drone.turning = true
     } else {
       Object.assign(drone, next)
@@ -155,7 +167,7 @@ export class Heist {
       this.result = 'captured'
       return
     }
-    if (sight(this.drone, this.openGate).some(cell => same(cell, this.courier))) {
+    if (sight(this.drone, this.openGate, this.floor).some(cell => same(cell, this.courier))) {
       this.lastSeen = this.courier
       this.patrolIn = Math.min(this.patrolIn, stride)
       if (++this.exposure >= 2 * stride) {
@@ -165,7 +177,7 @@ export class Heist {
     } else {
       this.exposure = 0
     }
-    if (same(this.courier, cartridge)) this.stolen = true
-    if (this.stolen && same(this.courier, lift)) this.result = 'extracted'
+    if (same(this.courier, this.pickup)) this.stolen = true
+    if (this.stolen && same(this.courier, this.exit)) this.result = 'extracted'
   }
 }

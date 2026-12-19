@@ -6,7 +6,7 @@ Steal data cartridges, dodge patrol drones and reroute doors to escape a shiftin
 
 **Single-player** · TypeScript · Three.js · Browser · [MIT](LICENSE)
 
-> **M2 · Paired doors** is playable locally. One fixed Switchyard, one cartridge, one patrol and one relay. Requires WebGL 2 and a keyboard.
+> **M3 · Seeded facilities** is playable locally. Play the original Switchyard or generate a floor with one cartridge, one patrol and a pair of gates. Requires WebGL 2 and a keyboard.
 
 [Design guide](DESIGN.md) · [Switchyard HUD concept](assets/brand/switchyard.png) · [Social card](public/neon-heist-social.png)
 
@@ -18,13 +18,15 @@ Relay A cuts four steps off the trip to the cartridge. Opening the north shortcu
 
 ## Controls and sessions
 
-Choose **Start heist**. Tap WASD or the arrow keys to step, hold to run and release to wait. While moving, tap a turn early to take the next opening. Press Escape to pause or resume. Losing focus pauses the run. Press R or choose Retry after capture or extraction.
+Choose **Start heist** for the Switchyard or **New facility** for a generated floor. Bookmark the generated URL to play it again. For example, append `?v=1&seed=1` to the local address. The button and HUD show the generator version and seed. Retry resets the whole run on that floor. Use **Switchyard** on the start screen to return to the original map.
+
+Tap WASD or the arrow keys to step, hold to run and release to wait. While moving, tap a turn early to take the next opening. Press Escape to pause or resume. Losing focus pauses the run. Press R or choose Retry after capture or extraction.
 
 Stand on or one step beside the opposing arrows in the top aisle. The two **A** signs preview the trade. Outward chevrons mark the gate that will open, inward ones the gate that will shut. Hatching means closed and split rails mean open. Press **Space** to swap. If the gate is occupied, step clear or wait for the drone and press again.
 
 The drone looks up to four cells down one aisle. Its lens turns before the beam switches on. Duck behind a rack when you see **Alarm**. The drone rushes to your last visible cell, marked by a broken ring. Contact or 360 ms of continuous exposure ends the run. Steal the violet cartridge to unlock the mint lift.
 
-Later milestones add touch input and repeatable seeds. Replay the same patrols and compare local bests. No account, multiplayer, telemetry or game backend. The proposed static site is `heist.kodade.com`. No deployment yet.
+Later milestones add local bests and touch input. No account, multiplayer, telemetry or game backend. The proposed static site is `heist.kodade.com`. No deployment yet.
 
 ## Run locally
 

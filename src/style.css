@@ -82,18 +82,16 @@ header svg, footer svg { width: 24px; height: 24px; flex: none; }
 }
 canvas { display: block; width: 100%; }
 .board > svg { position: absolute; inset: 0; width: 100%; }
-#loot { filter: drop-shadow(0 0 14px #be60ff); animation: float 1.4s infinite alternate ease-in-out; }
+.pickup { filter: drop-shadow(0 0 14px #be60ff); animation: float 1.4s infinite alternate ease-in-out; }
 #courier { filter: drop-shadow(0 0 10px #e6ff1977); }
 #shell { filter: drop-shadow(0 0 10px #ff573688); }
 #lift:not(.open) rect { stroke-dasharray: 11 7; }
 #lift.open { filter: drop-shadow(0 0 10px #75f6d082); }
 footer { min-height: 48px; }
 @keyframes float { to { transform: translateY(-7px); } }
-@keyframes pulse { 50% { transform: scale(1.15); color: white; } }
-@media (prefers-reduced-motion: no-preference) {
-  .collected { animation: pulse 120ms; }
-}
-@media (prefers-reduced-motion: reduce) { #loot { animation: none; } }
+#objective { white-space: pre-line; }
+footer:has(#again:not([hidden])) { flex-wrap: nowrap; }
+@media (prefers-reduced-motion: reduce) { .pickup { animation: none; } }
 @media (max-width: 960px), (max-height: 650px) {
   main { padding: 16px; font-size: 16px; line-height: 24px; }
   h2 { font-size: 24px; line-height: 28px; }

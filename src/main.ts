@@ -1,3 +1,4 @@
+import { localBest } from './best.ts'
 import { Heist, sight, tickMs, type Cell, type Direction } from './game/heist.ts'
 import { fixedFloor, locate } from './game/floor.ts'
 import { generate, version } from './game/facility.ts'
@@ -43,7 +44,6 @@ function place(selector: string, cell: Cell) {
 place('#relay', relay)
 place('#north', gates.north)
 place('#south', gates.south)
-place('#socket', locate(floor, 'C'))
 place('#lift', locate(floor, 'E'))
 
 function label(selector: string, text: string) {
@@ -61,6 +61,7 @@ function clock(ticks: number) {
 }
 
 let run: Heist
+let best: number | null
 let paused = false
 let previous = 0
 let remainder = 0
@@ -102,11 +103,18 @@ function render() {
     find('#search').setAttribute('cy', String((lastSeen.row - drone.row) * 80))
   }
 
-  find('#loot').style.display = stolen ? 'none' : ''
+  for (const id of run.ids) {
+    find('#' + id + ' .pickup').style.display = run.collected.has(id) ? 'none' : ''
+  }
   find('#lift').classList.toggle('open', stolen)
   icon('#lift', stolen ? 'lift' : 'lock')
-  find('#count').classList.toggle('collected', stolen)
-  label('#count', stolen ? '1 / 1' : '0 / 1')
+  const count = run.collected.size
+  const tally = `${count} / ${run.ids.length}`
+  const counter = find('#count')
+  if (count && counter.textContent !== tally && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    counter.animate([{ transform: 'scale(1.15)', color: 'white' }, {}], 120)
+  }
+  label('#count', tally)
   const time = clock(run.ticks)
   label('time', time)
   const alarm = result === 'captured' || (!result && exposure > 0)
@@ -121,7 +129,9 @@ function render() {
     const contact = drone.col === courier.col && drone.row === courier.row
     objective = contact ? 'Drone contact' : 'Caught in the beam'
   }
-  if (result === 'extracted') objective = `1 cartridge · ${time}`
+  if (result === 'extracted') {
+    objective = `${count} cartridge${count === 1 ? '' : 's'} · ${time}\nScore ${run.score} · Local best ${best ?? 'unavailable'}`
+  }
   label('#objective', objective)
   pause.hidden = !!result
   again.hidden = !result
@@ -137,6 +147,7 @@ function frame(now: number) {
     run.tick()
     remainder -= tickMs
   }
+  if (run.result === 'extracted') best = localBest(run, seeded ? Number(seed) : null)
   if (run.result || courier !== run.courier || lastSeen !== run.lastSeen ||
       drone !== run.drone || clock(ticks) !== clock(run.ticks)) render()
   if (!run.result) animation = requestAnimationFrame(frame)
@@ -163,6 +174,8 @@ function begin() {
   find('#intro').hidden = true
   find('#game').hidden = false
   run = new Heist(floor)
+  best = null
+  for (const id of run.ids) place('#' + id, run.loot[id])
   remainder = 0
   setPaused(false)
 }

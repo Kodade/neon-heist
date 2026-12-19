@@ -48,16 +48,34 @@ export function canSwap(courier: Cell, drone: Cell, stolen: boolean, opening: Ga
   return reachable(drone) && reachable(locate(floor, 'E')) && (stolen || reachable(locate(floor, 'C')))
 }
 
+export const rulesVersion = 1
+
+// Overlay existing aisles so v1 candidate selection and routes never change.
+function cartridges(floor: Floor) {
+  const bonus = floor === fixedFloor ? { col: 15, row: 9 }
+    : floor.grid[7][14] === '.' ? { col: 13, row: 7 } : { col: 3, row: 3 }
+  return {
+    required: locate(floor, 'C'),
+    west: { col: 1, row: 3 },
+    bonus,
+  }
+}
+
+type CartridgeId = keyof ReturnType<typeof cartridges>
+
 export class Heist {
   openGate: Gate = 'south'
   readonly floor: Floor
-  private readonly pickup: Cell
+  readonly loot: ReturnType<typeof cartridges>
+  readonly collected = new Set<CartridgeId>()
+  readonly ids: CartridgeId[]
   private readonly exit: Cell
   courier: Cell
   facing: Direction = 'east'
   drone: Patrol
   ticks = 0
-  stolen = false
+  get stolen() { return this.collected.has('required') }
+  get score() { return this.result === 'extracted' ? this.collected.size : null }
   result: 'captured' | 'extracted' | null = null
   lastSeen: Cell | null = null
   exposure = 0
@@ -68,7 +86,8 @@ export class Heist {
 
   constructor(floor = fixedFloor) {
     this.floor = floor
-    this.pickup = locate(floor, 'C')
+    this.loot = cartridges(floor)
+    this.ids = Object.keys(this.loot) as CartridgeId[]
     this.exit = locate(floor, 'E')
     this.courier = locate(floor, 'S')
     this.drone = { ...floor.patrol, facing: 'west' }
@@ -177,7 +196,9 @@ export class Heist {
     } else {
       this.exposure = 0
     }
-    if (same(this.courier, this.pickup)) this.stolen = true
+    for (const id of this.ids) {
+      if (same(this.courier, this.loot[id])) this.collected.add(id)
+    }
     if (this.stolen && same(this.courier, this.exit)) this.result = 'extracted'
   }
 }

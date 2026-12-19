@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fixture from './fixtures/isolated-lift.json' with { type: 'json' }
 import { candidate, generate, playable, version, attempts } from '../src/game/facility.ts'
 import { canEnter, fixedFloor, locate, same } from '../src/game/floor.ts'
-import { Heist, canSwap, sight } from '../src/game/heist.ts'
+import { Heist, canSwap, flood, sight } from '../src/game/heist.ts'
 
 const steps = { w: [0, -1], a: [-1, 0], s: [0, 1], d: [1, 0] }
 
@@ -60,6 +60,19 @@ test('v1 repeats 1,000 distinct grids with both escape routes and a live patrol'
     assert.ok(attempt < attempts, 'fallback at ' + seed)
     assert.deepEqual(generate(seed), { floor, attempt })
     grids.add(floor.grid.join(''))
+    const { west, bonus } = new Heist(floor).loot
+    // An early swap confines the patrol to the east side of the shutter.
+    const grid = [...floor.grid]
+    const shutter = floor.gates.south.col
+    const end = floor.patrol.col + 1
+    grid[5] = grid[5].slice(0, shutter) + '#'.repeat(end - shutter) + grid[5].slice(end)
+    const safe = flood(locate(floor, 'S'), 'north', { ...floor, grid })
+    assert.notDeepEqual(west, bonus)
+    for (const { col, row } of [west, bonus]) {
+      assert.equal(floor.grid[row][col], '.')
+      assert.ok(safe.has(col + ',' + row), 'bonus behind patrol on seed ' + seed)
+      assert.ok(canEnter(col, row, 'north', floor) && canEnter(col, row, 'south', floor))
+    }
     const routes = escapes(floor)
     assert.ok(routes.south && routes.north, 'missing route at ' + seed)
     const run = play(floor, routes.north)
@@ -106,4 +119,16 @@ test('browser traces replay contact, a fresh run and a shuttered patrol', () => 
     }
   }
   assert.equal(play(next, 'dddd ddddddddddssssssssaaaaaaaaaa').result, 'extracted')
+})
+
+test('bonus detours count each socket once and retry clears the haul', () => {
+  const { floor } = generate(1)
+  const direct = play(floor, 'dddd ddddddddddssssssssaaaaaaaaaa')
+  assert.equal(direct.score, 1)
+  const full = play(floor, 'dddd aaaasswwsswwddddddddddddddssssssaaddaaddssaaaaaaaaaa')
+  assert.equal(full.score, 3)
+  assert.equal(full.collected.size, 3)
+  const retry = new Heist(floor)
+  assert.equal(retry.collected.size, 0)
+  assert.equal(retry.score, null)
 })

@@ -6,7 +6,7 @@ Steal data cartridges, dodge patrol drones and reroute doors to escape a shiftin
 
 **Single-player** · TypeScript · Three.js · Browser · [MIT](LICENSE)
 
-> **M3 · Seeded facilities** is playable locally. Play the original Switchyard or generate a floor with one cartridge, one patrol and a pair of gates. Requires WebGL 2 and a keyboard.
+> **M4 · Score attack** is playable locally. Play the original Switchyard or generate a floor with one required cartridge, two bonuses, one patrol and a pair of gates. Requires WebGL 2 and a keyboard.
 
 [Design guide](DESIGN.md) · [Switchyard HUD concept](assets/brand/switchyard.png) · [Social card](public/neon-heist-social.png)
 
@@ -24,9 +24,15 @@ Tap WASD or the arrow keys to step, hold to run and release to wait. While movin
 
 Stand on or one step beside the opposing arrows in the top aisle. The two **A** signs preview the trade. Outward chevrons mark the gate that will open, inward ones the gate that will shut. Hatching means closed and split rails mean open. Press **Space** to swap. If the gate is occupied, step clear or wait for the drone and press again.
 
-The drone looks up to four cells down one aisle. Its lens turns before the beam switches on. Duck behind a rack when you see **Alarm**. The drone rushes to your last visible cell, marked by a broken ring. Contact or 360 ms of continuous exposure ends the run. Steal the violet cartridge to unlock the mint lift.
+The drone looks up to four cells down one aisle. Its lens turns before the beam switches on. Duck behind a rack when you see **Alarm**. The drone rushes to your last visible cell, marked by a broken ring. Contact or 360 ms of continuous exposure ends the run. Steal the upper-right cartridge to unlock the mint lift.
 
-Later milestones add local bests and touch input. No account, multiplayer, telemetry or game backend. The proposed static site is `heist.kodade.com`. No deployment yet.
+## Score attack
+
+The two cartridges marked **+** are optional. Each cartridge you bring to the lift earns one point, up to three. Empty sockets stay empty until Retry. Capture loses the haul. Time does not affect the score.
+
+Your browser keeps your highest score for each seed, generator version and rules version. Switchyard has its own best. Retry resets the floor and keeps the record. If storage fails, you can still play and see your score. The results will say **Local best unavailable**.
+
+Touch input is planned for M5. No account, multiplayer, telemetry or game backend. The proposed static site is `heist.kodade.com`. No deployment yet.
 
 ## Run locally
 

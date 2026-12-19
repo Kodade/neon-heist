@@ -6,6 +6,8 @@
 
 Run `scripts/accept.sh` with Node 24 and serve `dist/` from a fresh localhost port. Use a WebGL 2 browser at 1280 × 800, 375 × 667 and 667 × 375. Check Start, HUD, board, controls, results and focus rings without scrolling. Also check the longest seed label with `?v=1&seed=4294967295`.
 
+At 375 × 500 and 360 × 480, start the longest seed and check that Pause stays on the same row as the seed and that the down arrow stays entirely on screen.
+
 1. Load Switchyard. Wait for `navigator.serviceWorker.ready`, then stop the server. Reload. Verify the speaker, pause and lift symbols. Tap down twice, right twice and down twice about 215 ms apart. Expect the bonus, alarm, capture and focused Retry. Retry and check the same floor with empty inventory.
 2. Hold right and tap down before column 5. Confirm the early turn. Release or cancel the held pointer. Check that movement stops. Switch away while holding a direction. Return and check a frozen timer, then use Resume or Escape. The courier waits until a new input.
 3. Toggle mute while moving and while paused. Check the speaker state across Retry. With reduced motion enabled, verify static loot, instant gates and no pickup pulse. The patrol and sightline still move.

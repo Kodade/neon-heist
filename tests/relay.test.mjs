@@ -110,7 +110,7 @@ test('reject a proposed shutter that cuts off the lift even after pickup', t => 
   const run = new Heist()
   walk(run, 'dddd')
   for (const stolen of [false, true]) {
-    run.stolen = stolen
+    if (stolen) run.collected.add('required')
     assert.equal(run.preview().blocked, 'Route blocked')
     run.toggle()
     assert.equal(run.openGate, 'south')

@@ -53,6 +53,37 @@ function play(floor, keys, cadence = 9) {
   return run
 }
 
+// Search after the early swap, tracking pickups and stopping at extraction.
+function scoreRoutes(floor, loot) {
+  const queue = [{ ...floor.relay, mask: 0, keys: 'd'.repeat(floor.relay.col - 1) + ' ' }]
+  const seen = new Set()
+  const routes = {}
+  for (const state of queue) {
+    const { col, row, mask, keys } = state
+    const id = [col, row, mask].join()
+    if (seen.has(id)) continue
+    seen.add(id)
+    if ((mask & 1) && floor.grid[row][col] === 'E') {
+      routes[mask] = keys
+      if (routes[1] && routes[7]) break
+      continue
+    }
+    for (const [key, [dx, dy]] of Object.entries(steps)) {
+      const next = { col: col + dx, row: row + dy }
+      if (!canEnter(next.col, next.row, 'north', floor)) continue
+      if (next.row === floor.patrol.row && next.col >= floor.gates.south.col && next.col <= floor.patrol.col) continue
+      const pickup = same(next, loot.required) ? 1 : same(next, loot.west) ? 2 : same(next, loot.bonus) ? 4 : 0
+      queue.push({ ...next, mask: mask | pickup, keys: keys + key })
+    }
+  }
+  return routes
+}
+
+test('seed 143 leaves the only lift approach at (13, 7) clear', () => {
+  const { floor } = generate(143)
+  assert.equal(play(floor, 'dddddd ddddddddssssssaaaaaassaa', 11).score, 1)
+})
+
 test('v1 repeats 1,000 distinct grids with both escape routes and a live patrol', () => {
   const grids = new Set()
   for (let seed = 0; seed < 1000; seed++) {
@@ -60,6 +91,18 @@ test('v1 repeats 1,000 distinct grids with both escape routes and a live patrol'
     assert.ok(attempt < attempts, 'fallback at ' + seed)
     assert.deepEqual(generate(seed), { floor, attempt })
     grids.add(floor.grid.join(''))
+    const loot = new Heist(floor).loot
+    const { west, bonus } = loot
+    const scores = scoreRoutes(floor, loot)
+    for (const [mask, score] of [[1, 1], [7, 3]]) {
+      assert.ok(scores[mask], 'missing score ' + score + ' on seed ' + seed)
+      assert.equal(play(floor, scores[mask]).score, score, 'seed ' + seed)
+    }
+    assert.notDeepEqual(west, bonus)
+    for (const { col, row } of [west, bonus]) {
+      assert.equal(floor.grid[row][col], '.')
+      assert.ok(canEnter(col, row, 'north', floor) && canEnter(col, row, 'south', floor))
+    }
     const routes = escapes(floor)
     assert.ok(routes.south && routes.north, 'missing route at ' + seed)
     const run = play(floor, routes.north)
@@ -106,4 +149,16 @@ test('browser traces replay contact, a fresh run and a shuttered patrol', () => 
     }
   }
   assert.equal(play(next, 'dddd ddddddddddssssssssaaaaaaaaaa').result, 'extracted')
+})
+
+test('bonus detours count each socket once and retry clears the haul', () => {
+  const { floor } = generate(1)
+  const direct = play(floor, 'dddd ddddddddddssssssssaaaaaaaaaa')
+  assert.equal(direct.score, 1)
+  const full = play(floor, 'dddd aaaasswwsswwddddddddddddddssssssaaddaaddssaaaaaaaaaa')
+  assert.equal(full.score, 3)
+  assert.equal(full.collected.size, 3)
+  const retry = new Heist(floor)
+  assert.equal(retry.collected.size, 0)
+  assert.equal(retry.score, null)
 })

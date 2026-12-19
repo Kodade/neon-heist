@@ -1,6 +1,16 @@
-# Neon Heist · Switchyard handoff
+# Neon Heist · Seeded facilities handoff
 
 [M2 paired doors](https://github.com/Kodade/neon-heist/issues/2) adds relay A to the Switchyard. The starting gate configuration matches the M1 fixture. Check the [open issues](https://github.com/Kodade/neon-heist/issues) and [build plan](PLAN.md) before continuing.
+
+## Verify M3
+
+Run the local checks and preview below. Choose **New facility** or open `/?v=1&seed=1`. The root URL, unsupported versions and invalid seeds select Switchyard. Version 1 accepts decimal seeds from 0 through 4294967295 (up to ten digits). Keep the URL for replay. Change the version if the candidate sequence or acceptance rules change.
+
+1. On seed 1 press Enter and tap `dddd`, Space, then `dddddddddd ssssssss aaaaaaaaaa` at about 210 ms per key. The shutter keeps the patrol west of the return aisle. Check pickup at (15, 1), extraction at (5, 9) and Retry focus.
+2. On seed 0 press Enter, tap `ss dddd ss` at the same pace and stop. Expect capture at (5, 5). Press R and check the same seed, full socket, south gate open, drone at (9, 5) and timer reset.
+3. On seed 4294967295 check the long HUD label and relay preview after `ddd` in both small viewports. Reopen the root and run the fixed-floor checks below.
+
+[Generator v1](../src/game/facility.ts) tries up to 32 candidates. Both layouts must connect every aisle. An early swap also has to leave a route outside the patrol aisle. The [seed tests](../tests/facility.test.mjs) search position, inventory and gate state on seeds 0–999 and replay the north route against the moving drone. The [failure fixture](../tests/fixtures/isolated-lift.json) records seed 0, candidate 0. The lift's bottom aisle ends at column 11 with no opening above it. Candidate 6 passes. Seed 1219 exhausts the budget and uses Switchyard.
 
 ## Verify M2
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { canEnter, switchyard } from './game/floor.ts'
+import { canEnter, type Floor } from './game/floor.ts'
 
 // Bake panel details once. Only the SVG pieces above this layer move.
 function panel(vent: boolean) {
@@ -33,12 +33,13 @@ function panel(vent: boolean) {
   return new THREE.MeshBasicMaterial({ map })
 }
 
-export function drawFloor(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
+export function drawFloor(canvas: HTMLCanvasElement, context: WebGL2RenderingContext, floor: Floor) {
+  const { grid } = floor
   const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true })
   const scene = new THREE.Scene()
   scene.background = new THREE.Color('#181223')
-  const width = switchyard[0].length
-  const height = switchyard.length
+  const width = grid[0].length
+  const height = grid.length
   // cos(tilt) = 0.8, matching the 100 × 80 projected SVG cells.
   const camera = new THREE.OrthographicCamera(-width / 2, width / 2, height * .4, -height * .4, .1, 50)
   camera.position.set(0, 20, 15)
@@ -58,18 +59,18 @@ export function drawFloor(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
     scene.add(mesh)
   }
 
-  switchyard.forEach((line, row) => {
+  grid.forEach((line, row) => {
     for (const [col, cell] of [...line].entries()) {
       const x = col - (width - 1) / 2
       const z = row - (height - 1) / 2
-      if (cell !== '#' || canEnter(col, row, 'north')) {
+      if (cell !== '#' || canEnter(col, row, 'north', floor)) {
         block(tile, x, -.02, z, .975, .04, .975)
         continue
       }
       // Center the cap on the grid, leaving only a narrow lip over the aisle.
       block(side, x, .1, z + .15, 1, .2, 1)
       block(panels[Number((col * 3 + row * 7) % 11 < 3)], x, .2, z + .15, 1, .01, 1)
-      if (switchyard[row + 1]?.[col] !== '#') {
+      if (grid[row + 1]?.[col] !== '#') {
         block(rim, x, .21, z + .65, 1, .025, .025)
         if ((row + col) % 3 === 0) block(light, x, .12, z + .66, .52, .035, .03)
       }

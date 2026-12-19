@@ -1,5 +1,6 @@
-import { Heist, cartridge, lift, sight, tickMs, type Cell, type Direction } from './game/heist.ts'
-import { gates, relay } from './game/floor.ts'
+import { Heist, sight, tickMs, type Cell, type Direction } from './game/heist.ts'
+import { fixedFloor, locate } from './game/floor.ts'
+import { generate, version } from './game/facility.ts'
 import { drawFloor } from './floor-view.ts'
 import './style.css'
 
@@ -9,8 +10,27 @@ const again = find('#again')
 const pause = find('#pause')
 const canvas = document.querySelector('canvas')!
 const context = canvas.getContext('webgl2', { antialias: true })
+const params = new URLSearchParams(location.search)
+const seed = params.get('seed') ?? ''
+const seeded = params.get('v') === String(version) && /^\d{1,10}$/.test(seed) && Number(seed) <= 0xffffffff
+const floor = seeded ? generate(Number(seed)).floor : fixedFloor
+const { gates, relay } = floor
 if (context) {
-  drawFloor(canvas, context)
+  const next = find('#new')
+  next.setAttribute('href', `?v=${version}&seed=${crypto.getRandomValues(new Uint32Array(1))[0]}`)
+  next.hidden = false
+  if (seeded) {
+    const id = `v${version} · Seed ${Number(seed)}`
+    label('#start', 'Start ' + id)
+    label('.title .label', id)
+    if (floor !== fixedFloor) {
+      label('h2', 'Facility')
+      find('.board > svg').setAttribute('aria-label',
+        'Facility. Start at upper left, cartridge at upper right, lift in the bottom aisle. Relay A trades the top gate for the patrol gate.')
+    }
+    find('#fixed').hidden = false
+  }
+  drawFloor(canvas, context, floor)
 } else {
   start.hidden = true
   find('#error').hidden = false
@@ -23,8 +43,8 @@ function place(selector: string, cell: Cell) {
 place('#relay', relay)
 place('#north', gates.north)
 place('#south', gates.south)
-place('#socket', cartridge)
-place('#lift', lift)
+place('#socket', locate(floor, 'C'))
+place('#lift', locate(floor, 'E'))
 
 function label(selector: string, text: string) {
   const element = find(selector)
@@ -67,7 +87,7 @@ function render() {
   const angle = { north: -90, east: 0, south: 90, west: 180 }
   find('#pointer').setAttribute('transform', `rotate(${angle[run.facing]})`)
   place('#patrol', drone)
-  const length = sight(drone, run.openGate).length
+  const length = sight(drone, run.openGate, floor).length
   const vertical = drone.facing === 'north' || drone.facing === 'south'
   const edge = (length + .5) * (vertical ? 80 : 100)
   const rotation = `rotate(${angle[drone.facing]})`
@@ -142,7 +162,7 @@ function setPaused(value: boolean) {
 function begin() {
   find('#intro').hidden = true
   find('#game').hidden = false
-  run = new Heist()
+  run = new Heist(floor)
   remainder = 0
   setPaused(false)
 }

@@ -1,0 +1,28 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #100b19;
+  color: #faf6ff;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+main { width: min(92%, 48rem); margin: 4vh auto; }
+header, figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem;
+  color: #cfc3e1;
+  font: 600 .8rem/1.6 ui-monospace, monospace;
+}
+header, h1, strong { text-transform: uppercase; }
+h1 {
+  margin: 1.5rem 0 .5rem;
+  font-size: clamp(2rem, 10vw, 5rem);
+  line-height: 1;
+  letter-spacing: -.055em;
+  color: #e6ff32;
+}
+p { margin: 0; }
+figure { margin: 1.5rem 0; }
+canvas { display: block; width: 100%; height: auto; }
+figcaption { margin-top: 1rem; }

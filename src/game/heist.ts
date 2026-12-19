@@ -147,7 +147,8 @@ export class Heist {
     this.buffered = direction
   }
 
-  release(direction: Direction) {
+  release(direction: Direction, cancelled = false) {
+    if (cancelled && this.buffered === direction) this.buffered = null
     this.held = this.held.filter(key => key !== direction)
     // Releasing forward cancels a previously queued turn. A tap on its
     // own still gets one step, even if released between simulation ticks.

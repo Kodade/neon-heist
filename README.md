@@ -6,7 +6,7 @@ Steal data cartridges, dodge patrol drones and reroute doors to escape a shiftin
 
 **Single-player** · TypeScript · Three.js · Browser · [MIT](LICENSE)
 
-> **M4 · Score attack** is playable locally. Play the original Switchyard or generate a floor with one required cartridge, two bonuses, one patrol and a pair of gates. Requires WebGL 2 and a keyboard.
+> **M5 · Arcade polish** is playable locally. Play the original Switchyard or generate a floor with one required cartridge, two bonuses, one patrol and a pair of gates. Requires WebGL 2. Play with a keyboard or the on-screen controls.
 
 [Design guide](DESIGN.md) · [Switchyard HUD concept](assets/brand/switchyard.png) · [Social card](public/neon-heist-social.png)
 
@@ -20,9 +20,9 @@ Relay A cuts four steps off the trip to the cartridge. Opening the north shortcu
 
 Choose **Start heist** for the Switchyard or **New facility** for a generated floor. Bookmark the generated URL to play it again. For example, append `?v=1&seed=1` to the local address. The button and HUD show the generator version and seed. Retry resets the whole run on that floor. Use **Switchyard** on the start screen to return to the original map.
 
-Tap WASD or the arrow keys to step, hold to run and release to wait. While moving, tap a turn early to take the next opening. Press Escape to pause or resume. Losing focus pauses the run. Press R or choose Retry after capture or extraction.
+Tap the pad, WASD or the arrow keys to step, hold to run and release to wait. While moving, tap a turn early to take the next opening. Use Escape or the pause button to pause and resume. Switching away pauses the run and clears held inputs. Return and explicitly resume to continue. Press R or choose Retry after capture or extraction.
 
-Stand on or one step beside the opposing arrows in the top aisle. The two **A** signs preview the trade. Outward chevrons mark the gate that will open, inward ones the gate that will shut. Hatching means closed and split rails mean open. Press **Space** to swap. If the gate is occupied, step clear or wait for the drone and press again.
+Stand on or one step beside the opposing arrows in the top aisle. The two **A** signs preview the trade. Outward chevrons mark the gate that will open, inward ones the gate that will shut. Hatching means closed and split rails mean open. Press **Space** or tap **Relay A** to swap. If the gate is occupied, step clear or wait for the drone and press again.
 
 The drone looks up to four cells down one aisle. Its lens turns before the beam switches on. Duck behind a rack when you see **Alarm**. The drone rushes to your last visible cell, marked by a broken ring. Contact or 360 ms of continuous exposure ends the run. Steal the upper-right cartridge to unlock the mint lift.
 
@@ -32,7 +32,13 @@ The two cartridges marked **+** are optional. Each cartridge you bring to the li
 
 Your browser keeps your highest score for each seed, generator version and rules version. Switchyard has its own best. Retry resets the floor and keeps the record. If storage fails, you can still play and see your score. The results will say **Local best unavailable**.
 
-Touch input is planned for M5. No account, multiplayer, telemetry or game backend. The proposed static site is `heist.kodade.com`. No deployment yet.
+## Sound, motion and offline play
+
+The speaker button mutes footsteps, scanner ticks and action cues without pausing. The HUD shows danger, loot, gate changes and results with sound off. Your device’s reduced motion setting removes decorative movement and pulses while the patrol keeps its normal timing.
+
+Serve the production build at the site root over HTTPS or localhost. After the first online load finishes installing its service worker, reload or open a seed URL offline in the same browser. Reload starts a fresh run. Close all game tabs to let a waiting update take over. If site storage is blocked or cleared, reconnect to load the game. The development server does not install the worker.
+
+No account, multiplayer, telemetry or game backend. The proposed static site is `heist.kodade.com`. No deployment yet.
 
 ## Run locally
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Heist, cartridge, lift, sight } from '../src/game/heist.ts'
+import { Heist, cartridge, lift, sight, tickMs } from '../src/game/heist.ts'
 import { canEnter } from '../src/game/floor.ts'
 
 function advance(run, ticks) {
@@ -20,6 +20,29 @@ function play(run, keys) {
 const loot = 'ddddssddwwddddssddwwdd'
 const detour = 'ssssssaassaaaaaaaaaawwaass'
 const corner = 'ssdds'
+
+for (const interval of [180, 190]) {
+  test(`continuous detour stays unseen at ${interval} ms per tap`, () => {
+    const run = new Heist()
+    const route = loot + 'aassaawwaaaassssaassddssaaaawwaass'
+    for (const [index, key] of [...route].entries()) {
+      const direction = { w: 'north', a: 'west', s: 'south', d: 'east' }[key]
+      const before = run.courier
+      run.press(direction)
+      run.release(direction)
+      // Use cumulative time so a 190 ms cadence alternates 9 and 10 ticks.
+      const nextTap = Math.floor((index + 1) * interval / tickMs)
+      while (!run.result && run.ticks < nextTap) {
+        run.tick()
+        assert.equal(run.exposure, 0, `seen on tick ${run.ticks}`)
+      }
+      assert.notDeepEqual(run.courier, before)
+      if (index + 1 === loot.length) assert.equal(run.stolen, true)
+    }
+    assert.deepEqual(run.courier, lift)
+    assert.equal(run.result, 'extracted')
+  })
+}
 
 test('walls block movement and an early tap turns at the first opening', () => {
   const run = new Heist()

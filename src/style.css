@@ -104,7 +104,7 @@ footer { min-height: 48px; }
   #intro { display: flex; flex-direction: column; gap: 16px; text-align: center; }
   h1 img { width: 224px; margin: 16px auto; }
   .hero { width: min(44vw, 24svh); margin-bottom: 12px; }
-  #game { width: 100%; }
+  #game { width: min(100%, calc((100svh - 240px) * 1.93)); }
   h2 { display: none; }
   header { min-height: 80px; }
   footer { min-height: 80px; align-content: center; }
@@ -113,4 +113,15 @@ footer { min-height: 48px; }
   .stats > span { padding: 0 4px; gap: 4px; }
   footer { row-gap: 16px; }
   strong { gap: 8px; }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  main { padding-block: 8px; }
+  #intro { display: grid; grid-template-columns: 1fr 1fr; text-align: center; gap: 16px; align-items: center; }
+  h1 img { width: min(224px, 40vw); margin: 16px auto; }
+  .hero, header img, h2 { display: none; }
+  #game { width: 100%; }
+  header, footer { min-height: 48px; }
+  .stats { order: 0; width: auto; }
+  .board { width: min(100%, calc((100svh - 128px) * 1.93)); margin: 8px auto; }
+  footer .keys { max-width: 30ch; }
 }

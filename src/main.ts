@@ -103,8 +103,10 @@ function frame(now: number) {
 }
 
 let animation = 0
+const heldKeys = new Set<string>()
 function setPaused(value: boolean) {
   paused = value
+  heldKeys.clear()
   run.stop()
   cancelAnimationFrame(animation)
   if (!paused) {
@@ -148,9 +150,19 @@ window.addEventListener('keydown', event => {
   if (run.result) {
     if (key === 'r') begin()
   } else if (key === 'escape') setPaused(!paused)
-  else if (direction && !paused) run.press(direction)
+  else if (direction && !paused && !heldKeys.has(key)) {
+    // A second key for the same direction must not replace a buffered turn.
+    if (!directionHeld(direction)) run.press(direction)
+    heldKeys.add(key)
+  }
 })
 window.addEventListener('keyup', event => {
-  const direction = keys.get(event.key.toLowerCase())
-  if (run && direction) run.release(direction)
+  const key = event.key.toLowerCase()
+  const direction = keys.get(key)
+  if (direction && heldKeys.delete(key) && !directionHeld(direction)) run.release(direction)
 })
+
+function directionHeld(direction: Direction) {
+  for (const key of heldKeys) if (keys.get(key) === direction) return true
+  return false
+}

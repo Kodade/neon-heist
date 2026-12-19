@@ -1,6 +1,20 @@
-# Neon Heist · Score attack handoff
+# Neon Heist · Arcade polish handoff
 
 [M2 paired doors](https://github.com/Kodade/neon-heist/issues/2) adds relay A to the Switchyard. The starting gate configuration matches the M1 fixture. Check the [open issues](https://github.com/Kodade/neon-heist/issues) and [build plan](PLAN.md) before continuing.
+
+## Verify M5
+
+Run `scripts/accept.sh` with Node 24 and serve `dist/` from a fresh localhost port. Use a WebGL 2 browser at 1280 × 800, 375 × 667 and 667 × 375. Check Start, HUD, board, controls, results and focus rings without scrolling. Also check the longest seed label with `?v=1&seed=4294967295`.
+
+At 375 × 500 and 360 × 480, start the longest seed and check that Pause stays on the same row as the seed and that the down arrow stays entirely on screen.
+
+1. Load Switchyard. Wait for `navigator.serviceWorker.ready`, then stop the server. Reload. Verify the speaker, pause and lift symbols. Tap down twice, right twice and down twice about 215 ms apart. Expect the bonus, alarm, capture and focused Retry. Retry and check the same floor with empty inventory.
+2. Hold right and tap down before column 5. Confirm the early turn. Release or cancel the held pointer. Check that movement stops. Switch away while holding a direction. Return and check a frozen timer, then use Resume or Escape. The courier waits until a new input.
+3. Toggle mute while moving and while paused. Check the speaker state across Retry. With reduced motion enabled, verify static loot, instant gates and no pickup pulse. The patrol and sightline still move.
+4. With the server still off, open `/?v=1&seed=1`. Repeat the M4 direct route using the pad and **Relay A**, then reload and repeat on keyboard. Verify score, best and Retry after both runs.
+5. Restart the server with a changed build. Let the new worker install while the old game is open. Close all game tabs and reopen. Verify the new assets and only one Neon Heist shell cache. Test storage-disabled online play separately.
+
+The [build script](../scripts/build-offline.mjs) versions the shell from the worker and shipped game files. The [worker](../src/sw.js) matches the root and index navigations across seed queries and exact game resources, including SVG symbols. Keep large promotional art outside the cache.
 
 ## Verify M4
 
@@ -46,4 +60,4 @@ Use Node 24, run `npm ci`, then `scripts/accept.sh` and `npm run preview`. Use a
 
 The [simulation](../src/game/heist.ts) runs in 20 ms ticks. The courier moves every 180 ms. The patrol moves every 240 ms and previews each change of direction for 120 ms. Both detection and the SVG beam use `sight()`. The [tests](../tests/heist.test.mjs) cover the locked lift, a rushed approach, both waits, every tick of the continuous escape and losing sight.
 
-Keep device observations and timings separate from automated results in the PR. Touch, sound, offline replay and physical-device checks remain for M5. Leave deployment and releases for explicit approval.
+Keep device observations and timings separate from automated results in the PR. Distinguish simulated input and viewport emulation from physical phone measurements. Leave deployment and releases for explicit approval.

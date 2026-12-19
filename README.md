@@ -38,7 +38,7 @@ The speaker button mutes footsteps, scanner ticks and action cues without pausin
 
 Serve the production build at the site root over HTTPS or localhost. After the first online load finishes installing its service worker, reload or open a seed URL offline in the same browser. Reload starts a fresh run. Close all game tabs to let a waiting update take over. If site storage is blocked or cleared, reconnect to load the game. The development server does not install the worker.
 
-No account, multiplayer, telemetry or game backend. The proposed static site is `heist.kodade.com`. No deployment yet.
+[Play Neon Heist](https://heist.kodade.com/) on Cloudflare Pages. No account, multiplayer, telemetry or game backend.
 
 ## Run locally
 

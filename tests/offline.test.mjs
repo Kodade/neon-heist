@@ -40,7 +40,7 @@ test('offline shell handles both floors and only the listed assets', async () =>
   await new Promise(resolve => events.activate({ waitUntil: resolve }))
   assert.deepEqual(deleted, ['neon-heist-shell-old'])
   for (const path of ['/', '/index.html', '/?v=1&seed=4294967295']) {
-    assert.equal(await request(path), scope + 'index.html')
+    assert.equal(await request(path), scope)
   }
   assert.equal(await request('/assets/game.js', 'cors'), scope + 'assets/game.js')
   assert.equal(await request('/icons/controls.svg#sound', 'same-origin'), scope + 'icons/controls.svg')

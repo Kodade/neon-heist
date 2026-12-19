@@ -60,4 +60,6 @@ Use Node 24, run `npm ci`, then `scripts/accept.sh` and `npm run preview`. Use a
 
 The [simulation](../src/game/heist.ts) runs in 20 ms ticks. The courier moves every 180 ms. The patrol moves every 240 ms and previews each change of direction for 120 ms. Both detection and the SVG beam use `sight()`. The [tests](../tests/heist.test.mjs) cover the locked lift, a rushed approach, both waits, every tick of the continuous escape and losing sight.
 
-Keep device observations and timings separate from automated results in the PR. Distinguish simulated input and viewport emulation from physical phone measurements. Leave deployment and releases for explicit approval.
+Keep device observations and timings separate from automated results in the PR. Distinguish simulated input and viewport emulation from physical phone measurements.
+
+[Production](https://heist.kodade.com/) uses direct uploads of `dist/` to the Cloudflare Pages project `neon-heist` on branch `main`. A git push alone does not publish. Check offline seed navigation on Pages because it redirects `/index.html` to `/`. Leave future deployments and releases for explicit approval.

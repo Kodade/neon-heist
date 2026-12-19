@@ -2,7 +2,8 @@
 // finish serving its open games before removing the old shell.
 const prefix = 'neon-heist-shell-'
 const cacheName = prefix + revision
-const urls = files.map(file => new URL(file, self.registration.scope).href)
+// Pages redirects index.html. A redirected response cannot serve offline navigations.
+const urls = files.map(file => new URL(file === 'index.html' ? './' : file, self.registration.scope).href)
 const index = new URL('index.html', self.registration.scope).href
 
 self.addEventListener('install', event => {
@@ -26,7 +27,7 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     url.search = ''
     if (url.href !== self.registration.scope && url.href !== index) return
-    key = index
+    key = self.registration.scope
   } else if (!urls.includes(key)) return
 
   event.respondWith(caches.open(cacheName).then(cache => cache.match(key))

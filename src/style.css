@@ -108,7 +108,7 @@ footer { min-height: 48px; }
   h2 { display: none; }
   header { min-height: 80px; }
   footer { min-height: 80px; align-content: center; }
-  footer .keys { max-width: 30ch; }
+  footer .keys { max-width: 36ch; text-wrap: balance; }
   .stats { order: 1; width: 100%; justify-content: space-between; }
   .stats > span { padding: 0 4px; gap: 4px; }
   footer { row-gap: 16px; }
@@ -123,5 +123,15 @@ footer { min-height: 48px; }
   header, footer { min-height: 48px; }
   .stats { order: 0; width: auto; }
   .board { width: min(100%, calc((100svh - 128px) * 1.93)); margin: 8px auto; }
-  footer .keys { max-width: 30ch; }
+  footer .keys { max-width: 36ch; text-wrap: balance; }
+}
+
+#game:focus { outline: none; }
+.gate { color: #c38aff; }
+.gate.preview { color: #f8f3eb; }
+.gate .inward, .gate .outward { display: none; }
+.gate.preview.clear .inward, .gate.preview:not(.clear) .outward { display: inline; }
+.gate.clear rect { transform: scaleY(0); }
+@media (prefers-reduced-motion: no-preference) {
+  .gate rect { transition: transform 160ms; }
 }

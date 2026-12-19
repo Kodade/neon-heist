@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { switchyard } from './game/floor.ts'
+import { canEnter, switchyard } from './game/floor.ts'
 
 // Bake panel details once. Only the SVG pieces above this layer move.
 function panel(vent: boolean) {
@@ -62,7 +62,7 @@ export function drawFloor(canvas: HTMLCanvasElement, context: WebGL2RenderingCon
     for (const [col, cell] of [...line].entries()) {
       const x = col - (width - 1) / 2
       const z = row - (height - 1) / 2
-      if (cell !== '#') {
+      if (cell !== '#' || canEnter(col, row, 'north')) {
         block(tile, x, -.02, z, .975, .04, .975)
         continue
       }

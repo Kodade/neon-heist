@@ -1,10 +1,17 @@
 # Neon Heist · Switchyard handoff
 
-M1 implements [First getaway](https://github.com/Kodade/neon-heist/issues/1). Check the [open issues](https://github.com/Kodade/neon-heist/issues) and [build plan](PLAN.md) before picking up M2. Keep the Switchyard as a regression fixture when paired doors land.
+[M2 paired doors](https://github.com/Kodade/neon-heist/issues/2) adds relay A to the Switchyard. The starting gate configuration matches the M1 fixture. Check the [open issues](https://github.com/Kodade/neon-heist/issues) and [build plan](PLAN.md) before continuing.
 
-## Verify M1
+## Verify M2
 
-Use Node 24, run `npm ci`, then `scripts/accept.sh` and `npm run preview`. Open the printed URL in a WebGL 2 browser. Test at 1280 × 800, 375 × 667 and 667 × 375 with a keyboard. Check that Start, the full floor, HUD and Retry fit without scrolling.
+Use Node 24, run `npm ci`, then `scripts/accept.sh` and `npm run preview`. Use a WebGL 2 browser with a keyboard at 1280 × 800, 375 × 667 and 667 × 375. Check that Start, the full floor, HUD and Retry fit without scrolling.
+
+1. Press Enter, tap `dddd` at about 200 ms per step. The preview starts at (4, 1). At relay A (5, 1), confirm the north gate is hatched with outward chevrons, the south gate has split rails with inward chevrons and the hint names both changes.
+2. Press Space before 1.72 seconds. The drone should stay east of the shutter, with its beam clipped. Press `d` then Space while standing in the north gate. Expect “Gate occupied” and no change. Continue with `ddddd ss dd ww dd` and return via `ssssss aa ss aaaaaaaaaa ww aa ss`. Expect unseen extraction. Press R and check the original gates, clock, patrol and loot.
+3. On retry try Space twice while standing on A. Verify both directions and the matching preview. Pause with Escape and check Space cannot change the gates. Resume with Escape. The drone occupies (4, 5) from tick 86 through 97 on its first pass. During that window the hint should block the swap. Wait for it to clear and press Space again. The drone now patrols the lift side.
+4. The [relay tests](../tests/relay.test.mjs) cover both patrol sides and both layouts. The [simulation](../src/game/heist.ts) checks reachability in the proposed configuration before swapping. Walkable steps are reversible, so one search must reach the drone, lift and any remaining cartridge.
+
+## Verify M1 without using Space
 
 1. Choose **Start heist**. Move down two, right two and down one. At (3, 4) the westbound beam passes below the hood. Enter (3, 5) during the sweep and stop. Expect Alarm, a frozen beam, the capture reason and focus on Retry. Press R to reset the patrol, clock and cartridge.
 2. Tap one key per cell, about 190 ms apart. Follow `dddd ss dd ww dddd ss dd ww dd` to the cartridge. Check the empty socket, 1 / 1, solid lift border, arrow and “Reach the lift”.

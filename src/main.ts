@@ -1,4 +1,5 @@
 import { Heist, cartridge, lift, sight, tickMs, type Cell, type Direction } from './game/heist.ts'
+import { gates, relay } from './game/floor.ts'
 import { drawFloor } from './floor-view.ts'
 import './style.css'
 
@@ -19,6 +20,9 @@ function place(selector: string, cell: Cell) {
   find(selector).setAttribute('transform', `translate(${cell.col * 100 + 50} ${cell.row * 80 + 40})`)
 }
 
+place('#relay', relay)
+place('#north', gates.north)
+place('#south', gates.south)
 place('#socket', cartridge)
 place('#lift', lift)
 
@@ -41,13 +45,29 @@ let paused = false
 let previous = 0
 let remainder = 0
 
+function renderRelay() {
+  const preview = paused ? null : run.preview()
+  for (const gate of ['north', 'south'] as const) {
+    const element = find('#' + gate)
+    element.classList.toggle('clear', run.openGate === gate)
+    element.classList.toggle('preview', !!preview)
+  }
+  let hint = 'WASD / arrows · Space at A · Esc pause'
+  if (preview) {
+    const action = preview.blocked ?? 'Space'
+    hint = `${action} · Open\u00a0${preview.opening} · Shut\u00a0${preview.closing}`
+  }
+  label('footer .keys', hint)
+}
+
 function render() {
+  renderRelay()
   const { courier, drone, stolen, result, lastSeen, exposure } = run
   place('#courier', courier)
   const angle = { north: -90, east: 0, south: 90, west: 180 }
   find('#pointer').setAttribute('transform', `rotate(${angle[run.facing]})`)
   place('#patrol', drone)
-  const length = sight(drone).length
+  const length = sight(drone, run.openGate).length
   const vertical = drone.facing === 'north' || drone.facing === 'south'
   const edge = (length + .5) * (vertical ? 80 : 100)
   const rotation = `rotate(${angle[drone.facing]})`
@@ -110,6 +130,7 @@ function setPaused(value: boolean) {
   run.stop()
   cancelAnimationFrame(animation)
   if (!paused) {
+    find('#game').focus({ preventScroll: true })
     previous = performance.now()
     animation = requestAnimationFrame(frame)
   }
@@ -124,7 +145,6 @@ function begin() {
   run = new Heist()
   remainder = 0
   setPaused(false)
-  pause.focus({ preventScroll: true })
 }
 
 start.onclick = again.onclick = begin
@@ -145,6 +165,14 @@ window.addEventListener('keydown', event => {
   if (!run || event.altKey || event.metaKey || event.ctrlKey) return
   const key = event.key.toLowerCase()
   const direction = keys.get(key)
+  if (key === ' ' && !paused && !run.result && event.target !== pause) {
+    event.preventDefault()
+    if (!event.repeat) {
+      run.toggle()
+      render()
+    }
+    return
+  }
   if (direction) event.preventDefault()
   if (event.repeat) return
   if (run.result) {
